@@ -90,8 +90,8 @@ digest-pinned. Base-image vulnerability review and refresh policy remain require
 The final observed command outputs are recorded in the approved handoff implementation report and
 `docs/PROGRESS.md`. The first hosted run (`48098217628`) failed before quality commands because
 `ubuntu-latest` selected Ubuntu 26.04 without the pinned Python 3.11.9 build. Pinning the runner to
-Ubuntu 24.04 removed that moving-runner dependency; the replacement result is recorded separately.
-Docker evidence must remain “not run” until observed.
+Ubuntu 24.04 removed that moving-runner dependency; replacement run `48098604311` passed every
+configured quality step. Docker evidence must remain “not run” until observed.
 
 ## Learner verification — still pending owner demonstration
 

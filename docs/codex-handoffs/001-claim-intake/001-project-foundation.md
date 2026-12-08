@@ -76,7 +76,8 @@ Observed verification:
   container shutdown remain unverified. The implementation is not marked fully verified.
 - Hosted GitHub Actions run `48098217628` exposed that `ubuntu-latest` had advanced to Ubuntu 26.04,
   where setup-python did not provide the pinned Python 3.11.9 build. The runner was consequently
-  pinned to Ubuntu 24.04; the replacement run result is recorded after it completes.
+  pinned to Ubuntu 24.04. Replacement run `48098604311` passed all checkout, toolchain, locked sync,
+  lint, formatting, type-check, and test steps in the `quality` job.
 
 Minor decisions within scope: OpenAPI/docs endpoints are disabled because this handoff exposes only
 fixed health contracts; readiness models only lifespan startup; the container publishes to loopback,
@@ -84,6 +85,7 @@ drops all capabilities, uses a read-only root filesystem and UID/GID 10001. The 
 version-tagged rather than digest-pinned and is recorded as a remaining supply-chain limitation.
 There are no claims, persistence, storage, jobs, OCR, LLM, authentication, or handoff 002 changes.
 
-Implementation commit: `eb01391` (`Implement audited project foundation for handoff 001`). Push
-status: pending at the time of this report. Learner status for C01.01–C01.06, C02.01, C02.07, C09.07,
+Implementation commit: `eb01391` (`Implement audited project foundation for handoff 001`); CI
+compatibility fix: `fdc2b8d`. Commits were pushed to `origin/main`. Learner status for
+C01.01–C01.06, C02.01, C02.07, C09.07,
 C10.05, C14.02, C14.04, and C15.01 remains N until independent owner demonstration.
