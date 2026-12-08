@@ -74,7 +74,9 @@ Observed verification:
 - `docker compose config`: not run successfully because `docker` is not installed. Consequently
   Compose validation, image build/start, host container probes, runtime UID confirmation, and
   container shutdown remain unverified. The implementation is not marked fully verified.
-- Hosted GitHub Actions: workflow added but not claimed passed before push.
+- Hosted GitHub Actions run `48098217628` exposed that `ubuntu-latest` had advanced to Ubuntu 26.04,
+  where setup-python did not provide the pinned Python 3.11.9 build. The runner was consequently
+  pinned to Ubuntu 24.04; the replacement run result is recorded after it completes.
 
 Minor decisions within scope: OpenAPI/docs endpoints are disabled because this handoff exposes only
 fixed health contracts; readiness models only lifespan startup; the container publishes to loopback,

@@ -88,7 +88,10 @@ digest-pinned. Base-image vulnerability review and refresh policy remain require
 ## Verification record
 
 The final observed command outputs are recorded in the approved handoff implementation report and
-`docs/PROGRESS.md`. Hosted GitHub Actions and Docker evidence must remain “not run” until observed.
+`docs/PROGRESS.md`. The first hosted run (`48098217628`) failed before quality commands because
+`ubuntu-latest` selected Ubuntu 26.04 without the pinned Python 3.11.9 build. Pinning the runner to
+Ubuntu 24.04 removed that moving-runner dependency; the replacement result is recorded separately.
+Docker evidence must remain “not run” until observed.
 
 ## Learner verification — still pending owner demonstration
 
