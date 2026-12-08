@@ -6,6 +6,6 @@ Track lifecycle Draft -> Approved -> Implemented -> Reviewed -> Verified. Implem
 
 | ID | Phase | Handoff | Approval / implementation status | Learner verification | Evidence / dependencies |
 |---|---|---|---|---|---|
-| — | — | No handoffs yet | — | — | — |
+| 001 | Claim intake | [Project foundation](001-claim-intake/001-project-foundation.md) | Approved / pending | Not verified | [ADR 001](../decisions/001-claim-intake-and-stack.md) |
 
-Next available ID: 001. First phase: claim intake. Discussion pending; no implementation authorized.
+Next available ID: 002. Only handoff 001 is authorized; subsequent tasks require separate approval.
