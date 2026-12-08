@@ -1,7 +1,7 @@
 # 001 — Project foundation
 
 - Phase: 001 Claim Intake
-- Status: Approved; implementation pending
+- Status: Implemented; local code gates passed, container verification blocked by unavailable Docker
 - Owner approval/date: 2026-12-08, approved proposed stack and first implementation step in ChatGPT.
 - Dependencies: AGENTS.md, docs/PROJECT_CONTEXT.md, docs/COMPETENCY_MAP.md, docs/decisions/001-claim-intake-and-stack.md, workspace.dsl, workspace2.dsl, README.md.
 - Competency IDs: C01.01, C01.02, C01.03, C01.04, C01.05, C01.06, C02.01, C02.07, C10.05, C09.07; infrastructure and observability evidence mapped to exact C14/C15 IDs after reading map.
@@ -43,4 +43,45 @@ Use synthetic inputs only. Fail clearly on invalid configuration. Avoid logging 
 Walk owner through browser/HTTP -> ASGI server -> FastAPI routing -> handler -> response, app factory, settings, correlation middleware and container process. Ask owner to explain readiness vs liveness, why uv.lock matters, why async is not durable background work. Independent exercise: modify readiness dependency state, predict and demonstrate 503, add or adjust a test, then restore normal readiness. Explain a deliberate invalid setting failure. Capture evidence only after owner independently demonstrates; no automatic competency advancement.
 
 ## Codex implementation report (fill after execution)
-List actual files, commands and observed results, architecture decisions/deviations, limitations, commit and push status. Update INDEX.md and PROGRESS.md with implementation evidence and exact competency references; keep learner status unchanged pending owner verification. Stop after 001 and return to ChatGPT for review.
+
+Implemented on 2026-12-08. Runtime code is under `src/claims_foundation/`; tests are under
+`tests/`; packaging and delivery files are `pyproject.toml`, `uv.lock`, `.python-version`,
+`Dockerfile`, `compose.yaml`, and `.github/workflows/ci.yml`. Operational and learning detail is in
+`docs/engineering-notes/001-project-foundation.md`; README contains the user-facing contracts,
+commands, execution flow, and folder structure. The two DSL models were not changed.
+
+Selected Python 3.11 because all direct dependencies declare Python 3.11 support and the available
+local interpreter is 3.11.9. The container uses the same patch version with a digest-pinned Debian
+slim base. uv 0.9.28 is pinned locally, in CI, and as the container install source. Direct versions:
+FastAPI 0.165.2, Pydantic Settings 2.16.4, Uvicorn 0.56.0, HTTPX2 2.18.1, mypy 2.4.1, pytest
+9.2.0, Ruff 0.17.6, and Hatchling 1.33.0; `uv.lock` pins 32 resolved packages.
+
+Observed verification:
+
+- `uv sync --locked`: passed; 32 packages resolved/audited after the final lock update.
+- `uv run ruff check .`: passed, “All checks passed!”.
+- `uv run ruff format --check .`: passed, 27 files already formatted.
+- `uv run mypy src tests`: passed, no issues in 17 source files.
+- `uv run pytest`: passed, 9 tests in 0.12 seconds after the final dependency update, with no
+  warnings. Tests cover 200 liveness, 200/503 readiness, settings overrides and invalid settings,
+  correlation acceptance/replacement, allowlisted log fields, and no settings in health output.
+- Actual local Uvicorn host probe on `127.0.0.1:8011`: liveness 200
+  `{"status":"ok"}` with reflected safe ID `host-probe-001`; readiness 200
+  `{"status":"ready"}` with generated 32-character ID. JSON completion logs contained only the
+  allowlisted request metadata. Port 8000 was already occupied, so verification used 8011.
+- Deliberate `CLAIMS_ENVIRONMENT=demo` execution: exited 1 with a Pydantic validation error listing
+  only `local`, `test`, `staging`, and `production` as accepted values.
+- `docker compose config`: not run successfully because `docker` is not installed. Consequently
+  Compose validation, image build/start, host container probes, runtime UID confirmation, and
+  container shutdown remain unverified. The implementation is not marked fully verified.
+- Hosted GitHub Actions: workflow added but not claimed passed before push.
+
+Minor decisions within scope: OpenAPI/docs endpoints are disabled because this handoff exposes only
+fixed health contracts; readiness models only lifespan startup; the container publishes to loopback,
+drops all capabilities, uses a read-only root filesystem and UID/GID 10001. The uv source image is
+version-tagged rather than digest-pinned and is recorded as a remaining supply-chain limitation.
+There are no claims, persistence, storage, jobs, OCR, LLM, authentication, or handoff 002 changes.
+
+Implementation commit: recorded in the registry after the scoped commit is created. Push status:
+pending at the time of this report. Learner status for C01.01–C01.06, C02.01, C02.07, C09.07,
+C10.05, C14.02, C14.04, and C15.01 remains N until independent owner demonstration.

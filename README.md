@@ -130,3 +130,105 @@ java -jar .\structurizr.war serve .\workspace.dsl
 ```
 
 The diagrams should be reviewed alongside the implementation, threat model, operational runbooks, and test evidence. Keeping those artifacts linked is what turns an architecture model into an auditable production change record.
+
+## Handoff 001: project foundation
+
+The first runtime increment is a deliberately narrow FastAPI service. It provides process health,
+validated non-secret configuration, correlation IDs, and structured access logs. It does **not**
+implement claim submission, persistence, object storage, document processing, authentication, or
+background jobs. The architecture DSL files remain unchanged.
+
+### Folder structure
+
+```text
+src/claims_foundation/
+  api/              # HTTP routes, dependencies, and middleware
+  application/      # process readiness lifecycle
+  domain/           # framework-independent health contracts
+  infrastructure/   # environment settings and JSON logging
+  main.py            # explicit FastAPI application factory and ASGI instance
+tests/               # deterministic configuration and HTTP contract tests
+```
+
+### Health contracts
+
+| Request | Ready state | Response |
+| --- | --- | --- |
+| `GET /health/live` | any | `200 {"status":"ok"}` |
+| `GET /health/ready` | ready | `200 {"status":"ready"}` |
+| `GET /health/ready` | not ready | `503 {"status":"not_ready"}` |
+
+Both endpoints return `X-Request-ID`. A caller-supplied ID is accepted only when it is 1-64 safe
+ASCII letters, digits, dots, underscores, or hyphens and begins with a letter or digit. Otherwise,
+the service generates a 32-character opaque ID. Health output never includes configuration.
+
+### Run locally
+
+Python 3.11.9 and uv 0.9.28 are the selected toolchain. `uv.lock` records exact direct and
+transitive dependency versions. The runtime dependencies are FastAPI (HTTP/ASGI), Uvicorn (ASGI
+server), and Pydantic Settings (typed environment configuration). HTTPX2 and pytest support tests;
+Ruff and mypy enforce formatting, lint, and type boundaries. No database or cloud SDK is present.
+
+Windows PowerShell:
+
+```powershell
+$env:UV_CACHE_DIR = '.uv-cache'
+uv sync --locked
+uv run uvicorn claims_foundation.main:app --host 127.0.0.1 --port 8000 --no-access-log
+```
+
+Linux/macOS:
+
+```bash
+UV_CACHE_DIR=.uv-cache uv sync --locked
+uv run uvicorn claims_foundation.main:app --host 127.0.0.1 --port 8000 --no-access-log
+```
+
+In another terminal, call `http://127.0.0.1:8000/health/live` and
+`http://127.0.0.1:8000/health/ready`. Configuration uses `CLAIMS_`-prefixed environment variables.
+For example, `CLAIMS_LOG_LEVEL=WARNING` overrides the default. An unsupported value such as
+`CLAIMS_ENVIRONMENT=demo` fails validation during application import instead of silently starting.
+
+Quality gates:
+
+```powershell
+uv sync --locked
+uv run ruff check .
+uv run ruff format --check .
+uv run mypy src tests
+uv run pytest
+```
+
+### Run in a container
+
+```powershell
+docker compose config
+docker compose build
+docker compose up -d
+Invoke-RestMethod http://127.0.0.1:8000/health/live
+Invoke-RestMethod http://127.0.0.1:8000/health/ready
+docker compose exec api id
+docker compose down
+```
+
+Linux uses the same Compose commands and `curl` for health requests. The API port binds only to
+host loopback. The image has a digest-pinned Python base, a version-pinned uv source, UID/GID 10001,
+read-only root filesystem, dropped Linux capabilities, `no-new-privileges`, and a bounded health
+check. Container verification evidence is tracked in the handoff report rather than inferred from
+the Dockerfile.
+
+### Execution and debugging
+
+Uvicorn imports the ASGI instance created by `create_app`. FastAPI enters its lifespan, marks the
+process ready, and begins accepting requests. Correlation middleware validates or creates the
+request ID, then routing invokes the health handler. The readiness handler obtains the process-local
+state through FastAPI dependency injection and returns 200 or 503. The response travels back through
+the middleware, which adds the ID and logs only allowlisted metadata. Shutdown marks readiness false.
+
+Liveness answers “can this process serve HTTP?” Readiness answers “has this instance completed the
+startup required by dependencies that actually exist?” No database/storage checks exist yet. Async
+handlers let the event loop wait efficiently for I/O, but memory and in-flight tasks disappear on a
+crash; async is not a durable job system.
+
+See [`docs/engineering-notes/001-project-foundation.md`](docs/engineering-notes/001-project-foundation.md)
+for failure cases, test evidence, limitations, and the learner exercise.

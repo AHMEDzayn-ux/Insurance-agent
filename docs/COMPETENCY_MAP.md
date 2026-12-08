@@ -188,5 +188,14 @@ For each ID track learner status: N (not assessed), U (understood/explained), D 
 
 **Practical evidence target:** Measure latency/error/cost under load, simulate failure, restore service and document incident.
 
+## Implementation evidence log
+
+Implementation evidence does not change learner status. Owner-confirmed explanation, modification,
+debugging, or operation evidence is required before any N status advances.
+
+| Date | Handoff | Competency IDs | Implementation evidence | Learner status |
+| --- | --- | --- | --- | --- |
+| 2026-12-08 | 001 project foundation | C01.01–C01.06, C02.01, C02.07, C09.07, C10.05, C14.02, C14.04, C15.01 | Typed FastAPI boundaries and DI; async health routes; locked packaging; Ruff/mypy/pytest gates; health HTTP contracts; validated configuration; immutable-action CI definition; non-root hardened container definition; structured allowlisted request logs. Local gates passed, Docker and hosted CI unverified. See `docs/engineering-notes/001-project-foundation.md`. | All remain N; owner exercise pending |
+
 ## Completion audit
 Review all 108 IDs across 15 domains. Record evidence and remaining gaps individually. No blanket completion. For every unresolved item choose product implementation, controlled lab, or owner-approved documented scope amendment. A production deployment alone does not prove learning mastery.
