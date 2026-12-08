@@ -29,7 +29,7 @@ Document intelligence; claims extraction/validation/rules; durable orchestration
 
 | 2026-12-08 | Approved initial stack, intake design direction and handoff 001 | ADR and handoff documentation only | Discussion completed; no competency assessed | Codex foundation implementation |
 
-| 2026-12-08 | Implemented approved handoff 001 project foundation | `uv sync --locked`; Ruff lint/format passed; mypy passed 17 files; pytest 9 passed; local Uvicorn live/ready host probes passed; invalid environment failed closed; Docker unavailable; hosted CI not yet observed; implementation commit pending | No learner status advanced. Evidence opportunities: C01.01–C01.06, C02.01, C02.07, C09.07, C10.05, C14.02, C14.04, C15.01. | Owner execution walkthrough and independent readiness 503 exercise; do not start 002 |
+| 2026-12-08 | Implemented approved handoff 001 project foundation | Commit `eb01391`; `uv sync --locked`; Ruff lint/format passed; mypy passed 17 files; pytest 9 passed; local Uvicorn live/ready host probes passed; invalid environment failed closed; Docker unavailable; hosted CI not yet observed | No learner status advanced. Evidence opportunities: C01.01–C01.06, C02.01, C02.07, C09.07, C10.05, C14.02, C14.04, C15.01. | Owner execution walkthrough and independent readiness 503 exercise; do not start 002 |
 
 ## Update template
 For each session record date, approved handoff, ADRs, changed files/commit, tests actually run and results, implementation status, competency IDs and owner-confirmed evidence, remaining risks, next question/task. Keep unresolved gaps visible. At milestones reconcile all map IDs and production controls; before final completion explicitly review every outstanding item.

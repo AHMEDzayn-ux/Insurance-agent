@@ -82,6 +82,6 @@ drops all capabilities, uses a read-only root filesystem and UID/GID 10001. The 
 version-tagged rather than digest-pinned and is recorded as a remaining supply-chain limitation.
 There are no claims, persistence, storage, jobs, OCR, LLM, authentication, or handoff 002 changes.
 
-Implementation commit: recorded in the registry after the scoped commit is created. Push status:
-pending at the time of this report. Learner status for C01.01–C01.06, C02.01, C02.07, C09.07,
+Implementation commit: `eb01391` (`Implement audited project foundation for handoff 001`). Push
+status: pending at the time of this report. Learner status for C01.01–C01.06, C02.01, C02.07, C09.07,
 C10.05, C14.02, C14.04, and C15.01 remains N until independent owner demonstration.
