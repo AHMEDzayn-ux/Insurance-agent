@@ -46,3 +46,31 @@ Keep walkthrough concise: trace one atomic create and failed rollback, explain s
 
 ## Codex report (fill after execution)
 Record changed files, version choices, schema diagram/constraints, transaction paths, actual commands/results, CI link, Docker evidence/blockers, remaining limitations, commit/push status, and concise learner exercise. Update INDEX, PROGRESS and implementation evidence in COMPETENCY_MAP without changing learner status absent owner demonstration. Stop after 002.
+
+### Implementation report — 2026-12-09 (hosted evidence pending)
+
+- Code: domain claim contracts; typed application ports/use case; async engine/session lifecycle;
+  PostgreSQL ORM adapter; reviewed Alembic revision; DB-aware readiness; Compose roles/migration/API
+  sequence; PostgreSQL CI service; unit and integration tests. Architecture DSL files are unchanged.
+- Versions: PostgreSQL 17.7 bookworm pinned by digest; SQLAlchemy 2.0.45; asyncpg 0.31.0;
+  Alembic 1.17.2; psycopg 3.3.2; uuid6 2025.0.1. Exact transitives are in `uv.lock`.
+- Transactions: `CreateInitialIntake` owns one session transaction across claim, document, and first
+  version. Repositories flush and never commit. Exceptions roll back all rows. Concurrent tasks use
+  independent sessions. Reference sequence and atomic document counter tolerate gaps but not
+  duplicates; no external call occurs in the transaction.
+- Integrity: restrictive foreign keys, constrained states/types, positive sizes/numbers, conditional
+  verified metadata, unique reference and parent/version, composite same-parent current-version FK,
+  and trigger-enforced verified metadata immutability. Runtime role has no delete or DDL privilege.
+- Local results: locked sync passed; Ruff lint passed; format check passed (39 files); strict mypy
+  passed (25 files); foundation unit tests passed; Compose config passed. Final test counts and hosted
+  run URL will be recorded after CI.
+- Local runtime blocker: Docker CLI 29.10.1/Compose 5.8.1 are installed, but no Docker engine or
+  Docker Desktop installation exists. Build/up/non-root/outage checks were not run. An unrelated
+  credential-protected PostgreSQL 18 Windows service was left untouched.
+- Recovery/limitations: readiness fails closed on connectivity or revision mismatch and can recover
+  on a later probe. Disposable migration downgrade is not production recovery. Backup/restore,
+  retention/legal hold, RLS/authentication, TLS/cloud IAM, secret rotation, object storage and claim
+  APIs remain outside this handoff. This is not production readiness.
+- Learner exercise: predict and inspect failed-transaction rows/sequence gap; race version allocation;
+  demonstrate live 200 versus ready 503 and recovery against disposable PostgreSQL. Learner status
+  remains unverified until owner evidence is recorded.

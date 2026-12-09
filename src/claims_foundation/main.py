@@ -10,6 +10,7 @@ from claims_foundation.api.middleware import CorrelationMiddleware
 from claims_foundation.application.readiness import ReadinessState
 from claims_foundation.infrastructure.config import Settings, get_settings
 from claims_foundation.infrastructure.logging import configure_logging
+from claims_foundation.infrastructure.persistence.database import Database
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
@@ -18,12 +19,17 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     resolved_settings = settings or get_settings()
     configure_logging(resolved_settings.log_level)
     readiness = ReadinessState()
+    database = Database(resolved_settings)
+    readiness.set_database_probe(database.is_ready)
 
     @asynccontextmanager
     async def lifespan(_: FastAPI) -> AsyncIterator[None]:
         readiness.mark_ready()
-        yield
-        readiness.mark_not_ready()
+        try:
+            yield
+        finally:
+            readiness.mark_not_ready()
+            await database.dispose()
 
     app = FastAPI(
         title=resolved_settings.service_name,
@@ -33,6 +39,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         openapi_url=None,
     )
     app.state.readiness = readiness
+    app.state.database = database
     app.add_middleware(CorrelationMiddleware)
     app.include_router(health_router)
     return app

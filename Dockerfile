@@ -12,6 +12,8 @@ RUN groupadd --system --gid 10001 claims \
 COPY --from=ghcr.io/astral-sh/uv:0.9.28 /uv /usr/local/bin/uv
 COPY pyproject.toml uv.lock README.md ./
 COPY src ./src
+COPY alembic.ini ./
+COPY migrations ./migrations
 
 RUN uv sync --locked --no-dev --no-editable \
     && chown -R claims:claims /app

@@ -12,5 +12,10 @@ from claims_foundation.main import create_app
 @pytest.fixture
 def client() -> Iterator[TestClient]:
     app = create_app(Settings(environment="test"))
+
+    async def ready_database() -> bool:
+        return True
+
+    app.state.readiness.set_database_probe(ready_database)
     with TestClient(app) as test_client:
         yield test_client

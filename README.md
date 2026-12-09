@@ -232,3 +232,22 @@ crash; async is not a durable job system.
 
 See [`docs/engineering-notes/001-project-foundation.md`](docs/engineering-notes/001-project-foundation.md)
 for failure cases, test evidence, limitations, and the learner exercise.
+
+## Handoff 002: database foundation
+
+The runtime now has PostgreSQL persistence for claims, logical documents, and immutable document
+versions. An application use case owns the atomic transaction; repositories flush but do not commit.
+PostgreSQL enforces references, parent/version uniqueness, same-parent current versions, valid
+states, verified metadata completeness, positive sizes, restrictive deletion, and verified-content
+immutability. Claim references use a sequence and version allocation uses an atomic per-document
+counter, so concurrency never relies on unprotected `MAX + 1`.
+
+Alembic owns schema creation and must run separately before the API. Liveness remains independent;
+readiness requires bounded database connectivity and exact schema revision. Compose provides a
+digest-pinned PostgreSQL 17.7 service, a dedicated migration step, a least-privileged runtime role,
+and loopback-only published ports. No claim HTTP endpoint, object storage, authentication, or
+automated decision was added.
+
+See [`docs/engineering-notes/002-database-foundation.md`](docs/engineering-notes/002-database-foundation.md)
+for transaction flow, constraints, migration commands, failure recovery, test evidence, remaining
+limitations, and the learner exercise.

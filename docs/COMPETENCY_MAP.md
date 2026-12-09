@@ -162,6 +162,12 @@ For each ID track learner status: N (not assessed), U (understood/explained), D 
 
 **Practical evidence target:** Restore test data, verify migrations and demonstrate consistent claim/evidence state.
 
+Implementation evidence (learner status remains N): handoff 002 implements bounded PostgreSQL
+engine/session lifecycle, application-owned transactions, concurrency-safe allocation, constraints,
+Alembic migration and PostgreSQL integration tests. See ADR 002, the handoff 002 report, and
+`docs/engineering-notes/002-database-foundation.md`. Owner explanation/debugging and restore
+operation evidence remain unverified; no competency status is advanced by generated implementation.
+
 ## 14 — DevOps and cloud
 
 - [ ] C14.01 — Linux, processes, networking and DNS | N

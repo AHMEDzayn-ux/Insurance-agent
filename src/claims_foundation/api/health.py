@@ -25,7 +25,7 @@ async def readiness(
 ) -> HealthResponse:
     """Report whether startup for implemented dependencies has completed."""
 
-    if not readiness_state.is_ready:
+    if not await readiness_state.is_ready():
         response.status_code = status.HTTP_503_SERVICE_UNAVAILABLE
         return HealthResponse(status=HealthStatus.NOT_READY)
     return HealthResponse(status=HealthStatus.READY)

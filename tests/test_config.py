@@ -21,3 +21,11 @@ def test_invalid_environment_fails_validation(monkeypatch: pytest.MonkeyPatch) -
 
     with pytest.raises(ValidationError, match="environment"):
         Settings()
+
+
+def test_database_secret_is_redacted_and_bounds_fail_closed() -> None:
+    settings = Settings(database_url="postgresql+asyncpg://user:secret@db/claims")
+
+    assert "secret" not in repr(settings)
+    with pytest.raises(ValidationError, match="database_pool_size"):
+        Settings(database_pool_size=0)
