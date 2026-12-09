@@ -8,6 +8,7 @@ from typing import Any
 from uuid import UUID, uuid4
 
 import pytest
+from fastapi.testclient import TestClient
 from sqlalchemy import func, select, text
 from sqlalchemy.exc import DBAPIError, IntegrityError
 from sqlalchemy.ext.asyncio import (
@@ -28,6 +29,7 @@ from claims_foundation.infrastructure.persistence.models import (
     DocumentVersionModel,
 )
 from claims_foundation.infrastructure.persistence.repository import PostgresTransaction
+from claims_foundation.main import create_app
 
 _DATABASE_URL = os.getenv("CLAIMS_TEST_DATABASE_URL")
 if not _DATABASE_URL:
@@ -126,6 +128,15 @@ def test_database_rejects_invalid_relationships_and_metadata() -> None:
             InitialDocument(DocumentType.OTHER, "planned/other"),
         )
         await expect_integrity(
+            "INSERT INTO claims (id, tenant_id, customer_id, reference, state) "
+            "VALUES (:id, :tenant, 'duplicate-reference', :reference, 'draft')",
+            {
+                "id": uuid7(),
+                "tenant": uuid4(),
+                "reference": result.claim_reference,
+            },
+        )
+        await expect_integrity(
             "INSERT INTO document_versions "
             "(id, document_id, version_number, upload_status, planned_storage_key) "
             "VALUES (:id, :doc, 1, 'pending_upload', 'duplicate')",
@@ -162,6 +173,29 @@ def test_database_rejects_invalid_relationships_and_metadata() -> None:
             "UPDATE documents SET current_version_id=:version WHERE id=:doc",
             {"version": other.document_version_id, "doc": result.document_id},
         )
+        await engine.dispose()
+
+    run(scenario())
+
+
+def test_independent_sessions_do_not_share_uncommitted_state() -> None:
+    async def scenario() -> None:
+        engine, factory = session_factory()
+        async with PostgresTransaction(factory) as repository:
+            await repository.create_initial_intake(
+                ClaimDraft(uuid4(), "synthetic-isolation"),
+                InitialDocument(DocumentType.OTHER, "planned/isolation"),
+            )
+            async with factory() as other_session:
+                visible_before_commit = await other_session.scalar(
+                    select(func.count()).select_from(ClaimModel)
+                )
+                assert visible_before_commit == 0
+        async with factory() as other_session:
+            visible_after_commit = await other_session.scalar(
+                select(func.count()).select_from(ClaimModel)
+            )
+            assert visible_after_commit == 1
         await engine.dispose()
 
     run(scenario())
@@ -267,3 +301,59 @@ def test_real_database_readiness_and_schema_revision() -> None:
         await unavailable.dispose()
 
     run(scenario())
+
+
+def test_schema_catalog_contains_reviewed_constraints_and_indexes() -> None:
+    async def scenario() -> None:
+        engine = create_async_engine(DATABASE_URL)
+        async with engine.connect() as connection:
+            constraint_names = set(
+                await connection.scalars(
+                    text(
+                        "SELECT conname FROM pg_constraint "
+                        "WHERE conrelid IN ('claims'::regclass, 'documents'::regclass, "
+                        "'document_versions'::regclass)"
+                    )
+                )
+            )
+            index_names = set(
+                await connection.scalars(
+                    text(
+                        "SELECT indexname FROM pg_indexes "
+                        "WHERE tablename IN ('claims', 'documents', 'document_versions')"
+                    )
+                )
+            )
+        assert {
+            "uq_claims_reference",
+            "uq_document_versions_number",
+            "fk_documents_current_version_same_parent",
+            "ck_document_versions_verified_metadata",
+        } <= constraint_names
+        assert {
+            "ix_claims_tenant_customer",
+            "ix_documents_claim_id",
+            "ix_document_versions_document_id",
+        } <= index_names
+        await engine.dispose()
+
+    run(scenario())
+
+
+def test_http_health_fails_closed_without_database_and_does_not_leak_dsn() -> None:
+    settings = Settings(
+        environment="test",
+        database_url="postgresql+asyncpg://sensitive-user:sensitive-pass@127.0.0.1:1/missing",
+        database_connect_timeout_seconds=0.2,
+        database_pool_timeout_seconds=0.2,
+        database_query_timeout_seconds=0.5,
+    )
+    with TestClient(create_app(settings)) as client:
+        live = client.get("/health/live")
+        ready = client.get("/health/ready")
+
+    assert live.status_code == 200
+    assert live.json() == {"status": "ok"}
+    assert ready.status_code == 503
+    assert ready.json() == {"status": "not_ready"}
+    assert "sensitive" not in ready.text
