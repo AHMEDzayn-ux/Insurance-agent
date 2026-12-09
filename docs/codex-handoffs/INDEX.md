@@ -8,4 +8,6 @@ Track lifecycle Draft -> Approved -> Implemented -> Reviewed -> Verified. Implem
 |---|---|---|---|---|---|
 | 001 | Claim intake | [Project foundation](001-claim-intake/001-project-foundation.md) | Implemented / local and hosted CI code gates passed; Docker blocked | Not verified | [ADR 001](../decisions/001-claim-intake-and-stack.md); [engineering note](../engineering-notes/001-project-foundation.md); implementation `eb01391`; CI run `48098604311` |
 
-Next available ID: 002. Only handoff 001 is authorized; subsequent tasks require separate approval.
+| 002 | Claim intake | [Database foundation](001-claim-intake/002-database-foundation.md) | Approved / pending | Not verified | [ADR 002](../decisions/002-database-foundation.md); 001 implemented, Docker and learner verification outstanding |
+
+Next available ID: 003. Handoff 002 is authorized; subsequent tasks require separate approval.
