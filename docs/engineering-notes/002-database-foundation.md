@@ -83,14 +83,21 @@ Local results on 2026-12-09:
 
 - `uv sync --locked`: passed after approved package-index access.
 - `uv run ruff check .`: passed.
-- `uv run ruff format --check .`: passed, 39 files formatted.
+- `uv run ruff format --check .`: passed, 40 files formatted.
 - `uv run mypy src tests`: passed, 25 source files checked.
-- Foundation/config HTTP unit tests: passed; exact final count is recorded in the handoff report.
+- Foundation/config HTTP unit tests: 10 passed locally in 0.08 seconds.
 - `docker compose config`: passed.
 - Local Docker build/up/non-root/outage tests: blocked because no Docker engine/Desktop is installed;
   CLI configuration alone is not runtime evidence.
 - A local PostgreSQL 18 Windows service was discovered, but its credentials are not available and it
-  was not modified. PostgreSQL integration and migration evidence must come from hosted CI.
+  was not modified.
+- Hosted [CI run 48246785595](https://github.com/AHMEDzayn-ux/Insurance-agent/actions/runs/48246785595)
+  passed: locked sync, Ruff, formatting, mypy, PostgreSQL service health,
+  Alembic upgrade/schema-drift check/disposable downgrade/re-upgrade, and all 19 tests. The tests
+  exercise UUIDv7/reference format, atomic create and rollback, independent-session visibility,
+  concurrent reference/version allocation, named catalog constraints/indexes, integrity failures,
+  verified immutability, restricted deletion, schema revision mismatch/recovery, unavailable DB,
+  and live-200/ready-503 behavior without DSN leakage.
 
 This is a local foundation, not production readiness or end-to-end authorization. There is no claim
 API, storage verification, idempotency, outbox, retention workflow, backup/restore exercise, RLS,

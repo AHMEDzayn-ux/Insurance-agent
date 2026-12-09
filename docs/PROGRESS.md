@@ -11,15 +11,16 @@ Baseline: 2026-12-08
   health contracts, correlation/logging middleware, locked dependencies, tests, CI definition, and
   hardened container definition. Local and hosted CI code gates passed; Docker remains unverified.
 - Concrete cloud/OCR providers and deployment details remain unselected.
-- Handoff 002 database foundation implementation is in progress: schema, migration, async
-  transactions, concurrency controls, DB-aware readiness, Compose/CI integration, and tests are
-  implemented locally; hosted PostgreSQL CI and final commit evidence are pending.
+- Handoff 002 database foundation is implemented: schema, migration, async transactions,
+  concurrency controls, DB-aware readiness, Compose/CI integration, and PostgreSQL tests passed.
+  Local Docker runtime and independent learner verification remain outstanding.
 
 ## Active discussion
-Stage 1: Claim Intake. Handoff 002 is the only active implementation. Database code gates pass
-locally; PostgreSQL integration evidence is pending hosted CI because the local Docker engine is
-absent and the unrelated local PostgreSQL service was not modified. Independent learner verification
-for 001/002 remains outstanding. No competency status advanced. DSL files are unchanged as required.
+Stage 1: Claim Intake. Handoff 002 implementation is complete with local code gates and hosted real
+PostgreSQL CI passing. Local Docker runtime remains unverified because the engine is absent and the
+unrelated local PostgreSQL service was not modified. Independent learner verification for 001/002
+remains outstanding. No competency status advanced. DSL files are unchanged as required. Do not
+start handoff 003 without separate approval.
 
 ## Pending major work
 Document intelligence; claims extraction/validation/rules; durable orchestration; evidence investigation; isolated knowledge RAG; assessor workflows; customer chat/voice/telephone; production deployment and operations. All 15 competency domains remain in scope.
@@ -35,7 +36,7 @@ Document intelligence; claims extraction/validation/rules; durable orchestration
 
 | 2026-12-09 | Foundation discussion and database design approved; practical verification carried forward | ADR 002 and handoff 002 documentation only | Discussion evidence; independent verification pending | Execute only handoff 002 |
 
-| 2026-12-09 | Implemented approved handoff 002 database foundation; hosted evidence pending | Async SQLAlchemy/PostgreSQL models and transaction adapter; Alembic revision; concurrency/integrity tests; DB-aware readiness; Compose and CI PostgreSQL setup; local locked sync, Ruff, formatting, mypy, unit tests and Compose config passed; local Docker runtime blocked because no engine/Desktop is installed | No learner status advanced. Owner rollback/concurrency/readiness demonstration remains pending. | Push implementation, obtain hosted PostgreSQL CI evidence, update final commit/result; do not start 003 |
+| 2026-12-09 | Implemented approved handoff 002 database foundation | Commits `4691cdc` and `cdc1bea`; hosted CI run `48246785595` passed locked sync, Ruff, format, mypy, Alembic upgrade/check/downgrade/upgrade and all 19 tests against PostgreSQL 17.7; local 10 unit tests and Compose config passed; local Docker runtime blocked because no engine/Desktop is installed | No learner status advanced. Owner rollback/concurrency/readiness demonstration remains pending. | Review handoff 002 and perform learner exercise; do not start 003 without approval |
 
 ## Update template
 For each session record date, approved handoff, ADRs, changed files/commit, tests actually run and results, implementation status, competency IDs and owner-confirmed evidence, remaining risks, next question/task. Keep unresolved gaps visible. At milestones reconcile all map IDs and production controls; before final completion explicitly review every outstanding item.

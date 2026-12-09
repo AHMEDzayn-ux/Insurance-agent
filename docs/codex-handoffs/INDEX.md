@@ -8,6 +8,6 @@ Track lifecycle Draft -> Approved -> Implemented -> Reviewed -> Verified. Implem
 |---|---|---|---|---|---|
 | 001 | Claim intake | [Project foundation](001-claim-intake/001-project-foundation.md) | Implemented / local and hosted CI code gates passed; Docker blocked | Not verified | [ADR 001](../decisions/001-claim-intake-and-stack.md); [engineering note](../engineering-notes/001-project-foundation.md); implementation `eb01391`; CI run `48098604311` |
 
-| 002 | Claim intake | [Database foundation](001-claim-intake/002-database-foundation.md) | Implementation in progress / local code gates passed; hosted PostgreSQL CI pending | Not verified | [ADR 002](../decisions/002-database-foundation.md); [engineering note](../engineering-notes/002-database-foundation.md); local Docker engine unavailable; 001/002 learner verification outstanding |
+| 002 | Claim intake | [Database foundation](001-claim-intake/002-database-foundation.md) | Implemented / local code gates and hosted PostgreSQL CI passed; local Docker runtime blocked | Not verified | [ADR 002](../decisions/002-database-foundation.md); [engineering note](../engineering-notes/002-database-foundation.md); implementation `4691cdc`, acceptance tests `cdc1bea`; [CI run `48246785595`](https://github.com/AHMEDzayn-ux/Insurance-agent/actions/runs/48246785595); 001/002 learner verification outstanding |
 
 Next available ID: 003. Handoff 002 is authorized; subsequent tasks require separate approval.

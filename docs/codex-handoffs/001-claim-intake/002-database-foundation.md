@@ -1,7 +1,8 @@
 # 002 — Database foundation
 
 - Phase: 001 Claim Intake
-- Status: Approved; implementation pending
+- Status: Implemented; local code gates and hosted PostgreSQL CI passed, local Docker runtime and
+  learner verification outstanding
 - Owner approval: 2026-12-09, agreed hybrid ORM, UUIDv7 plus claim reference, database constraints, restricted deletion, migrations and application-owned transactions in ChatGPT.
 - Dependencies: handoff 001 implemented; local/CI tests passed, Docker and learner verification outstanding. ADR 001 and ADR 002; AGENTS.md and project context.
 - Competencies: C01.03, C01.04, C01.05, C01.06, C02.05, C02.06, C09.07, C10.04, C10.05, C10.06, C13.01, C13.05, C14.02, C14.04, C15.08. Evidence only; do not claim full mastery or authorization implementation.
@@ -47,7 +48,7 @@ Keep walkthrough concise: trace one atomic create and failed rollback, explain s
 ## Codex report (fill after execution)
 Record changed files, version choices, schema diagram/constraints, transaction paths, actual commands/results, CI link, Docker evidence/blockers, remaining limitations, commit/push status, and concise learner exercise. Update INDEX, PROGRESS and implementation evidence in COMPETENCY_MAP without changing learner status absent owner demonstration. Stop after 002.
 
-### Implementation report — 2026-12-09 (hosted evidence pending)
+### Implementation report — 2026-12-09
 
 - Code: domain claim contracts; typed application ports/use case; async engine/session lifecycle;
   PostgreSQL ORM adapter; reviewed Alembic revision; DB-aware readiness; Compose roles/migration/API
@@ -61,9 +62,16 @@ Record changed files, version choices, schema diagram/constraints, transaction p
 - Integrity: restrictive foreign keys, constrained states/types, positive sizes/numbers, conditional
   verified metadata, unique reference and parent/version, composite same-parent current-version FK,
   and trigger-enforced verified metadata immutability. Runtime role has no delete or DDL privilege.
-- Local results: locked sync passed; Ruff lint passed; format check passed (39 files); strict mypy
-  passed (25 files); foundation unit tests passed; Compose config passed. Final test counts and hosted
-  run URL will be recorded after CI.
+- Local results: locked sync passed; Ruff lint passed; format check passed (40 files); strict mypy
+  passed (25 files); 10 foundation/config HTTP unit tests passed in 0.08 seconds; offline Alembic SQL
+  generation and Compose config passed.
+- Hosted result: commits `4691cdc` (implementation) and `cdc1bea` (explicit acceptance coverage) are
+  pushed to `origin/main`. GitHub Actions [run `48246785595`](https://github.com/AHMEDzayn-ux/Insurance-agent/actions/runs/48246785595)
+  passed dependency sync, Ruff, format,
+  mypy, PostgreSQL 17.7 service startup, Alembic upgrade/check/downgrade/upgrade, and all 19 tests.
+  PostgreSQL tests cover atomic success/rollback, transaction isolation, constraints/index catalog,
+  UUIDv7/reference uniqueness, concurrent allocation, immutable verified history, restrictive
+  deletion, revision mismatch/recovery, unavailable dependency and fail-closed HTTP readiness.
 - Local runtime blocker: Docker CLI 29.10.1/Compose 5.8.1 are installed, but no Docker engine or
   Docker Desktop installation exists. Build/up/non-root/outage checks were not run. An unrelated
   credential-protected PostgreSQL 18 Windows service was left untouched.
