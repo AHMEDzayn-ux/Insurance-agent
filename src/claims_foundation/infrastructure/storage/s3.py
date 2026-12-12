@@ -21,6 +21,7 @@ from claims_foundation.domain.storage import (
     Sha256Digest,
     StorageCapabilities,
     StorageIntegrityError,
+    StorageInvalidIdentity,
     StorageLocationId,
     StorageNotFound,
     StorageUnavailable,
@@ -211,4 +212,6 @@ class S3StorageAdapter(StoragePort):
         code = error.response.get("Error", {}).get("Code")
         if status == 404 or code in {"NoSuchKey", "NoSuchVersion", "NotFound"}:
             raise StorageNotFound(f"storage {operation} target was not found") from error
+        if code == "InvalidArgument":
+            raise StorageInvalidIdentity(f"storage {operation} identity was invalid") from error
         raise StorageUnavailable(f"storage {operation} failed") from error

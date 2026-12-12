@@ -26,6 +26,10 @@ class StorageNotFound(StorageError):
     pass
 
 
+class StorageInvalidIdentity(StorageError):
+    pass
+
+
 class StorageIntegrityError(StorageError):
     pass
 

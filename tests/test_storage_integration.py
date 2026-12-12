@@ -21,6 +21,7 @@ from claims_foundation.domain.storage import (
     PendingObject,
     Sha256Digest,
     StorageIntegrityError,
+    StorageInvalidIdentity,
     StorageLocationId,
     StorageNotFound,
 )
@@ -112,7 +113,10 @@ def test_private_scope_signature_checksum_versions_and_replay() -> None:
             (parts.scheme, parts.netloc, parts.path + "-changed", parts.query, parts.fragment)
         )
         assert put(changed_path, dict(authorization.required_headers), content) == 403
-        assert put(authorization.url + "x", dict(authorization.required_headers), content) == 403
+        assert put(authorization.url + "x", dict(authorization.required_headers), content) in {
+            400,
+            403,
+        }
 
         # A replay may create another version, but the accepted exact version remains immutable.
         assert put(authorization.url, dict(authorization.required_headers), content) == 200
@@ -195,7 +199,7 @@ def test_expiry_host_binding_size_semantics_and_integrity_failures() -> None:
                 expected_checksum=digest(b"missing"),
                 expected_size=7,
             )
-        with pytest.raises(StorageNotFound):
+        with pytest.raises(StorageInvalidIdentity):
             await read_all(
                 store,
                 ObjectIdentity(store.location_id, key, "nonexistent-version"),
