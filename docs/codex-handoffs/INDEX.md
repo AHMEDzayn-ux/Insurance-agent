@@ -12,4 +12,6 @@ Track lifecycle Draft -> Approved -> Implemented -> Reviewed -> Verified. Implem
 
 | 003 | Claim intake | [Object storage integration](001-claim-intake/003-object-storage-integration.md) | Implemented / local code gates and hosted RustFS/PostgreSQL CI passed; local Docker runtime blocked | Not verified | [ADR 003](../decisions/003-local-storage-and-vertical-delivery.md); [engineering note](../engineering-notes/003-object-storage-integration.md); implementation `ccf57c6` + acceptance fixes through `c75b755`; [CI run `48958671901`](https://github.com/AHMEDzayn-ux/Insurance-agent/actions/runs/48958671901); 001/002 verification backlog retained |
 
-Next available ID: 004. Only 003 is newly authorized. Future tasks follow vertical delivery order in ADR 003 and require separate approval.
+| 004 | Claim intake | [Professional frontend and authenticated claim submission](001-claim-intake/004-frontend-and-claim-submission.md) | Approved / pending | Not verified | [ADR 004](../decisions/004-frontend-and-access-control.md); 001–003 verification backlog retained |
+
+Next available ID: 005. Only 004 is newly authorized; later tasks require separate approval.
