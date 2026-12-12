@@ -22,7 +22,7 @@ Baseline: 2026-12-08
 Stage 1: Claim Intake. Handoff 003 is implemented; hosted RustFS/PostgreSQL acceptance run
 `48958671901` passed. Local Docker runtime remains unverified because the engine is absent; unrelated
 services were not modified. Independent learner verification for 001/002/003 remains outstanding.
-No competency status advanced. DSL files are unchanged. Do not start 004 without separate approval.
+No competency status advanced. DSL files are unchanged. Handoff 004 approved: professional React frontend, authenticated claim submission and backend-enforced access control. Execute 004 only; next essential screening and durable processing boundary, then PDF/OCR.
 
 ## Pending major work
 Document intelligence; claims extraction/validation/rules; durable orchestration; evidence investigation; isolated knowledge RAG; assessor workflows; customer chat/voice/telephone; production deployment and operations. All 15 competency domains remain in scope.
@@ -43,6 +43,8 @@ Document intelligence; claims extraction/validation/rules; durable orchestration
 | 2026-12-12 | Approved local/free infrastructure abstraction and vertical-slice sequencing | ADR 003 and handoff 003 documentation committed; implementation pending | No new learner verification | Execute 003 only |
 
 | 2026-12-12 | Implemented handoff 003 provider-neutral private object storage | Commits `ccf57c6` plus acceptance fixes through `c75b755`; local locked sync, Ruff, mypy, 19 focused tests, offline migration SQL and Compose config passed; hosted run `48958671901` passed RustFS/IAM bootstrap, all code/migration gates and 32 PostgreSQL/storage tests; local engine absent | No learner status advanced; signed upload/denial/version/default-switch exercise pending; 001/002 backlog retained | Review and independently verify 003; do not start 004 |
+
+| 2026-12-12 | Approved React/Vite/TypeScript, professional UI, role-scoped access and delegated routine choices | ADR 004 and handoff 004 committed; implementation pending | No new learner verification | Execute 004 only |
 
 ## Update template
 For each session record date, approved handoff, ADRs, changed files/commit, tests actually run and results, implementation status, competency IDs and owner-confirmed evidence, remaining risks, next question/task. Keep unresolved gaps visible. At milestones reconcile all map IDs and production controls; before final completion explicitly review every outstanding item.
