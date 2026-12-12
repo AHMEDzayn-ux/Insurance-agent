@@ -14,6 +14,7 @@ import boto3
 import pytest
 from botocore.client import Config
 from botocore.exceptions import ClientError
+from mypy_boto3_s3 import S3Client
 
 from claims_foundation.domain.storage import (
     ObjectIdentity,
@@ -48,6 +49,17 @@ def adapter(endpoint: str | None = None) -> S3StorageAdapter:
         secret_key=str(_SECRET_KEY),
         connect_timeout_seconds=0.2,
         read_timeout_seconds=1.0,
+    )
+
+
+def s3_client() -> S3Client:
+    return boto3.client(
+        "s3",
+        endpoint_url=_ENDPOINT,
+        region_name="us-east-1",
+        aws_access_key_id=_ACCESS_KEY,
+        aws_secret_access_key=_SECRET_KEY,
+        config=Config(signature_version="s3v4", s3={"addressing_style": "path"}),
     )
 
 
@@ -211,10 +223,21 @@ def test_expiry_host_binding_size_semantics_and_integrity_failures() -> None:
                 expected_checksum=digest(content),
                 expected_size=len(content),
             )
+        wrong_digest = digest(b"x" * len(content))
+        tampered_key = unique_key("tampered.bin")
+        s3_client().put_object(
+            Bucket="claims-quarantine",
+            Key=tampered_key.value,
+            Body=content,
+            Metadata={
+                "expected-sha256": wrong_digest.hex_value,
+                "expected-size": str(len(content)),
+            },
+        )
         with pytest.raises(StorageIntegrityError, match="SHA-256"):
             await store.inspect_uploaded(
-                authorization.pending_object,
-                expected_checksum=digest(b"x" * len(content)),
+                PendingObject(store.location_id, tampered_key),
+                expected_checksum=wrong_digest,
                 expected_size=len(content),
             )
         accepted = await store.inspect_uploaded(
@@ -242,14 +265,7 @@ def test_cors_is_narrow_and_application_identity_cannot_delete_or_administer() -
         assert response.headers["Access-Control-Allow-Origin"] == "http://127.0.0.1:5173"
         assert "PUT" in response.headers["Access-Control-Allow-Methods"]
 
-    client = boto3.client(
-        "s3",
-        endpoint_url=_ENDPOINT,
-        region_name="us-east-1",
-        aws_access_key_id=_ACCESS_KEY,
-        aws_secret_access_key=_SECRET_KEY,
-        config=Config(signature_version="s3v4", s3={"addressing_style": "path"}),
-    )
+    client = s3_client()
     with pytest.raises(ClientError) as delete_error:
         client.delete_object(Bucket="claims-quarantine", Key="quarantine/denied")
     assert delete_error.value.response["ResponseMetadata"]["HTTPStatusCode"] == 403
