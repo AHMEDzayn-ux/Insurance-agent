@@ -19,8 +19,7 @@ Baseline: 2026-12-08
 Stage 1: Claim Intake. Handoff 002 implementation is complete with local code gates and hosted real
 PostgreSQL CI passing. Local Docker runtime remains unverified because the engine is absent and the
 unrelated local PostgreSQL service was not modified. Independent learner verification for 001/002
-remains outstanding. No competency status advanced. DSL files are unchanged as required. Do not
-start handoff 003 without separate approval.
+remains outstanding. No competency status advanced. DSL files are unchanged as required. Handoff 003 approved on 2026-12-12. Next: local provider-agnostic storage, then a minimal synthetic-only vertical slice as described in ADR 003. Do not start 004 without separate approval.
 
 ## Pending major work
 Document intelligence; claims extraction/validation/rules; durable orchestration; evidence investigation; isolated knowledge RAG; assessor workflows; customer chat/voice/telephone; production deployment and operations. All 15 competency domains remain in scope.
@@ -37,6 +36,8 @@ Document intelligence; claims extraction/validation/rules; durable orchestration
 | 2026-12-09 | Foundation discussion and database design approved; practical verification carried forward | ADR 002 and handoff 002 documentation only | Discussion evidence; independent verification pending | Execute only handoff 002 |
 
 | 2026-12-09 | Implemented approved handoff 002 database foundation | Commits `4691cdc` and `cdc1bea`; hosted CI run `48246785595` passed locked sync, Ruff, format, mypy, Alembic upgrade/check/downgrade/upgrade and all 19 tests against PostgreSQL 17.7; local 10 unit tests and Compose config passed; local Docker runtime blocked because no engine/Desktop is installed | No learner status advanced. Owner rollback/concurrency/readiness demonstration remains pending. | Review handoff 002 and perform learner exercise; do not start 003 without approval |
+
+| 2026-12-12 | Approved local/free infrastructure abstraction and vertical-slice sequencing | ADR 003 and handoff 003 documentation committed; implementation pending | No new learner verification | Execute 003 only |
 
 ## Update template
 For each session record date, approved handoff, ADRs, changed files/commit, tests actually run and results, implementation status, competency IDs and owner-confirmed evidence, remaining risks, next question/task. Keep unresolved gaps visible. At milestones reconcile all map IDs and production controls; before final completion explicitly review every outstanding item.
