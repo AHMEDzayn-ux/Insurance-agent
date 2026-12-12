@@ -14,16 +14,15 @@ Baseline: 2026-12-08
 - Handoff 002 database foundation is implemented: schema, migration, async transactions,
   concurrency controls, DB-aware readiness, Compose/CI integration, and PostgreSQL tests passed.
   Local Docker runtime and independent learner verification remain outstanding.
-- Handoff 003 object storage integration is implemented locally: portable typed storage boundary,
-  RustFS adapter/profile, stable location migration, security bootstrap and provider tests. Hosted
-  real-provider verification is pending; local Docker runtime remains blocked.
+- Handoff 003 object storage integration is implemented: portable typed storage boundary, RustFS
+  adapter/profile, stable location migration, security bootstrap and provider tests. Local code gates
+  and hosted real RustFS/PostgreSQL CI passed; local Docker runtime remains blocked.
 
 ## Active discussion
-Stage 1: Claim Intake. Handoff 003 is implemented locally and awaiting its pushed hosted RustFS and
-PostgreSQL acceptance run. Local Docker runtime remains unverified because the engine is absent;
-unrelated services were not modified. Independent learner verification for 001/002/003 remains
-outstanding. No competency status advanced. DSL files are unchanged. Do not start 004 without
-separate approval.
+Stage 1: Claim Intake. Handoff 003 is implemented; hosted RustFS/PostgreSQL acceptance run
+`48958671901` passed. Local Docker runtime remains unverified because the engine is absent; unrelated
+services were not modified. Independent learner verification for 001/002/003 remains outstanding.
+No competency status advanced. DSL files are unchanged. Do not start 004 without separate approval.
 
 ## Pending major work
 Document intelligence; claims extraction/validation/rules; durable orchestration; evidence investigation; isolated knowledge RAG; assessor workflows; customer chat/voice/telephone; production deployment and operations. All 15 competency domains remain in scope.
@@ -43,7 +42,7 @@ Document intelligence; claims extraction/validation/rules; durable orchestration
 
 | 2026-12-12 | Approved local/free infrastructure abstraction and vertical-slice sequencing | ADR 003 and handoff 003 documentation committed; implementation pending | No new learner verification | Execute 003 only |
 
-| 2026-12-12 | Implemented handoff 003 provider-neutral private object storage | Typed port/registry and RustFS adapter; migration 0002; digest-pinned Compose/bootstrap; contract/security/real-provider tests; local locked sync, Ruff, mypy, 19 focused tests, offline migration SQL and Compose config passed; hosted run pending; local engine absent | No learner status advanced; signed upload/denial/version/default-switch exercise pending; 001/002 backlog retained | Complete hosted evidence and review 003; do not start 004 |
+| 2026-12-12 | Implemented handoff 003 provider-neutral private object storage | Commits `ccf57c6` plus acceptance fixes through `c75b755`; local locked sync, Ruff, mypy, 19 focused tests, offline migration SQL and Compose config passed; hosted run `48958671901` passed RustFS/IAM bootstrap, all code/migration gates and 32 PostgreSQL/storage tests; local engine absent | No learner status advanced; signed upload/denial/version/default-switch exercise pending; 001/002 backlog retained | Review and independently verify 003; do not start 004 |
 
 ## Update template
 For each session record date, approved handoff, ADRs, changed files/commit, tests actually run and results, implementation status, competency IDs and owner-confirmed evidence, remaining risks, next question/task. Keep unresolved gaps visible. At milestones reconcile all map IDs and production controls; before final completion explicitly review every outstanding item.

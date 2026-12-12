@@ -1,7 +1,8 @@
 # 003 — Object storage integration
 
 - Phase: 001 Claim Intake, first vertical slice
-- Status: Implemented locally; hosted real-provider verification pending
+- Status: Implemented; local code gates and hosted RustFS/PostgreSQL acceptance tests passed;
+  local Docker runtime and learner verification outstanding
 - Owner approval: 2026-12-12, agreed local/free storage and infrastructure agnosticism.
 - Dependencies: handoffs 001/002 implemented; ADR 001, 002, 003; AGENTS.md and context. Docker runtime and learner checks outstanding.
 - Competencies: C01.03, C01.04, C01.06, C02.06, C08.04, C10.04, C10.05, C10.06, C13.03, C13.05, C14.02, C15.08. Record evidence only.
@@ -62,7 +63,25 @@ Record source links and reason for chosen local provider, licenses/versions, act
   Build/start, real provider behavior, API non-root identity, host probes, controlled stop/recovery and
   shutdown were not run locally. The persistent database and unrelated Windows PostgreSQL service
   were not changed.
-- Hosted real-provider/PostgreSQL result, CI URL and final commit/push status: pending first pushed run.
+- Hosted result: implementation commits `ccf57c6`, `7ebb615`, `bc1af78`, `03b471f` and `c75b755`
+  are pushed to `origin/main`. GitHub Actions
+  [run `48958671901`](https://github.com/AHMEDzayn-ux/Insurance-agent/actions/runs/48958671901)
+  passed locked sync, RustFS private/versioned bucket bootstrap, least-privilege IAM bootstrap, Ruff,
+  format, strict mypy (33 source files), Alembic upgrade/check/downgrade/upgrade, all existing real
+  PostgreSQL tests and all real RustFS tests: 32 tests passed in 3.80 seconds.
+- Actual provider evidence: anonymous GET and app delete/bucket-create were denied; exact signed PUT
+  succeeded while method/key/host/header/signature/expiry alterations were rejected; narrow CORS was
+  returned only for the configured origin; signed PUT accepted a body larger than declared, proving
+  post-upload size enforcement is required; metadata, independent streamed SHA-256, bounded reads,
+  immutable versions, replay/replacement history, missing/invalid identity, wrong location, outage
+  timeout and recovery all behaved as asserted. RustFS returns either 400 or 403 for malformed signed
+  queries and `InvalidArgument` for a malformed version ID; both are now normalized/tested.
+- Diagnostic runs were retained rather than hidden: `48954517921` found ORM/migration comment drift;
+  `48955871355` established actual 400/`InvalidArgument` semantics; `48957315199` showed metadata
+  validation precedes streamed hash validation; `48957643142` exposed fixture reuse between the
+  wrong-size and bounded-read cases. Each issue was corrected before the passing run.
+- Push status: implementation and acceptance fixes are on `origin/main`; this evidence update is the
+  final handoff 003 documentation change.
 - Remaining limitations and learner exercise are in
   `docs/engineering-notes/003-object-storage-integration.md`. This is not production readiness and
   learner status remains N. Stop after 003; handoff 004 was not started.

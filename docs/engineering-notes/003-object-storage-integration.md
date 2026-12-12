@@ -111,8 +111,13 @@ and abandoned-upload cleanup remain future approved work.
 - Local real runtime: not run because Docker CLI/Compose exist but no Docker engine/Desktop is
   installed. No local image build, provider start, API identity, host probe, outage stop/start or
   shutdown evidence is claimed.
-- Hosted real-provider and PostgreSQL results are recorded in the handoff report and registry after
-  the pushed GitHub Actions run completes.
+- Hosted GitHub Actions [run `48958671901`](https://github.com/AHMEDzayn-ux/Insurance-agent/actions/runs/48958671901)
+  passed locked sync, RustFS bucket/IAM bootstrap, Ruff, format, strict mypy, Alembic
+  upgrade/check/downgrade/upgrade and all 32 PostgreSQL/storage tests in 3.80 seconds. The provider
+  tests observed actual anonymous/IAM denials, signature/host/key/header/expiry rejection, narrow
+  CORS, non-enforcement of declared PUT size, metadata/hash/bounded-read failures, exact version
+  replay/replacement, invalid identities, outage and recovery. Earlier diagnostic runs and their
+  corrections are retained in the handoff report.
 
 ## Learner exercise
 
