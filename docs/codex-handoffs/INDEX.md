@@ -10,4 +10,6 @@ Track lifecycle Draft -> Approved -> Implemented -> Reviewed -> Verified. Implem
 
 | 002 | Claim intake | [Database foundation](001-claim-intake/002-database-foundation.md) | Implemented / local code gates and hosted PostgreSQL CI passed; local Docker runtime blocked | Not verified | [ADR 002](../decisions/002-database-foundation.md); [engineering note](../engineering-notes/002-database-foundation.md); implementation `4691cdc`, acceptance tests `cdc1bea`; [CI run `48246785595`](https://github.com/AHMEDzayn-ux/Insurance-agent/actions/runs/48246785595); 001/002 learner verification outstanding |
 
-Next available ID: 003. Handoff 002 is authorized; subsequent tasks require separate approval.
+| 003 | Claim intake | [Object storage integration](001-claim-intake/003-object-storage-integration.md) | Approved / pending | Not verified | [ADR 003](../decisions/003-local-storage-and-vertical-delivery.md); 001/002 verification backlog retained |
+
+Next available ID: 004. Only 003 is newly authorized. Future tasks follow vertical delivery order in ADR 003 and require separate approval.
