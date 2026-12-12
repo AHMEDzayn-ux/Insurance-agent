@@ -14,12 +14,16 @@ Baseline: 2026-12-08
 - Handoff 002 database foundation is implemented: schema, migration, async transactions,
   concurrency controls, DB-aware readiness, Compose/CI integration, and PostgreSQL tests passed.
   Local Docker runtime and independent learner verification remain outstanding.
+- Handoff 003 object storage integration is implemented locally: portable typed storage boundary,
+  RustFS adapter/profile, stable location migration, security bootstrap and provider tests. Hosted
+  real-provider verification is pending; local Docker runtime remains blocked.
 
 ## Active discussion
-Stage 1: Claim Intake. Handoff 002 implementation is complete with local code gates and hosted real
-PostgreSQL CI passing. Local Docker runtime remains unverified because the engine is absent and the
-unrelated local PostgreSQL service was not modified. Independent learner verification for 001/002
-remains outstanding. No competency status advanced. DSL files are unchanged as required. Handoff 003 approved on 2026-12-12. Next: local provider-agnostic storage, then a minimal synthetic-only vertical slice as described in ADR 003. Do not start 004 without separate approval.
+Stage 1: Claim Intake. Handoff 003 is implemented locally and awaiting its pushed hosted RustFS and
+PostgreSQL acceptance run. Local Docker runtime remains unverified because the engine is absent;
+unrelated services were not modified. Independent learner verification for 001/002/003 remains
+outstanding. No competency status advanced. DSL files are unchanged. Do not start 004 without
+separate approval.
 
 ## Pending major work
 Document intelligence; claims extraction/validation/rules; durable orchestration; evidence investigation; isolated knowledge RAG; assessor workflows; customer chat/voice/telephone; production deployment and operations. All 15 competency domains remain in scope.
@@ -38,6 +42,8 @@ Document intelligence; claims extraction/validation/rules; durable orchestration
 | 2026-12-09 | Implemented approved handoff 002 database foundation | Commits `4691cdc` and `cdc1bea`; hosted CI run `48246785595` passed locked sync, Ruff, format, mypy, Alembic upgrade/check/downgrade/upgrade and all 19 tests against PostgreSQL 17.7; local 10 unit tests and Compose config passed; local Docker runtime blocked because no engine/Desktop is installed | No learner status advanced. Owner rollback/concurrency/readiness demonstration remains pending. | Review handoff 002 and perform learner exercise; do not start 003 without approval |
 
 | 2026-12-12 | Approved local/free infrastructure abstraction and vertical-slice sequencing | ADR 003 and handoff 003 documentation committed; implementation pending | No new learner verification | Execute 003 only |
+
+| 2026-12-12 | Implemented handoff 003 provider-neutral private object storage | Typed port/registry and RustFS adapter; migration 0002; digest-pinned Compose/bootstrap; contract/security/real-provider tests; local locked sync, Ruff, mypy, 19 focused tests, offline migration SQL and Compose config passed; hosted run pending; local engine absent | No learner status advanced; signed upload/denial/version/default-switch exercise pending; 001/002 backlog retained | Complete hosted evidence and review 003; do not start 004 |
 
 ## Update template
 For each session record date, approved handoff, ADRs, changed files/commit, tests actually run and results, implementation status, competency IDs and owner-confirmed evidence, remaining risks, next question/task. Keep unresolved gaps visible. At milestones reconcile all map IDs and production controls; before final completion explicitly review every outstanding item.

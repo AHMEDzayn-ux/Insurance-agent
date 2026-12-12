@@ -16,6 +16,10 @@ def client() -> Iterator[TestClient]:
     async def ready_database() -> bool:
         return True
 
+    async def ready_storage() -> bool:
+        return True
+
     app.state.readiness.set_database_probe(ready_database)
+    app.state.readiness.set_storage_probe(ready_storage)
     with TestClient(app) as test_client:
         yield test_client

@@ -68,7 +68,7 @@ def test_uuid7_and_atomic_initial_intake() -> None:
         use_case = CreateInitialIntake(lambda: PostgresTransaction(factory))
         result = await use_case.execute(
             ClaimDraft(tenant_id=uuid4(), customer_id="synthetic-customer-1"),
-            InitialDocument(DocumentType.CLAIM_FORM, "planned/claim/form.pdf"),
+            InitialDocument(DocumentType.CLAIM_FORM, "planned/claim/form.pdf", "rustfs-local-v1"),
         )
         assert result.claim_id.version == 7
         assert result.document_id.version == 7
@@ -90,7 +90,7 @@ def test_final_insert_failure_rolls_back_all_rows() -> None:
         with pytest.raises(IntegrityError):
             await use_case.execute(
                 ClaimDraft(tenant_id=uuid4(), customer_id="synthetic-rollback"),
-                InitialDocument(DocumentType.CLAIM_FORM, None),  # type: ignore[arg-type]
+                InitialDocument(DocumentType.CLAIM_FORM, None, "rustfs-local-v1"),  # type: ignore[arg-type]
             )
         async with factory() as session:
             assert await session.scalar(select(func.count()).select_from(ClaimModel)) == 0
@@ -125,7 +125,7 @@ def test_database_rejects_invalid_relationships_and_metadata() -> None:
         use_case = CreateInitialIntake(lambda: PostgresTransaction(factory))
         result = await use_case.execute(
             ClaimDraft(uuid4(), "synthetic-constraints"),
-            InitialDocument(DocumentType.OTHER, "planned/other"),
+            InitialDocument(DocumentType.OTHER, "planned/other", "rustfs-local-v1"),
         )
         await expect_integrity(
             "INSERT INTO claims (id, tenant_id, customer_id, reference, state) "
@@ -167,7 +167,7 @@ def test_database_rejects_invalid_relationships_and_metadata() -> None:
         )
         other = await use_case.execute(
             ClaimDraft(uuid4(), "synthetic-other"),
-            InitialDocument(DocumentType.OTHER, "planned/other-2"),
+            InitialDocument(DocumentType.OTHER, "planned/other-2", "rustfs-local-v1"),
         )
         await expect_integrity(
             "UPDATE documents SET current_version_id=:version WHERE id=:doc",
@@ -184,7 +184,7 @@ def test_independent_sessions_do_not_share_uncommitted_state() -> None:
         async with PostgresTransaction(factory) as repository:
             await repository.create_initial_intake(
                 ClaimDraft(uuid4(), "synthetic-isolation"),
-                InitialDocument(DocumentType.OTHER, "planned/isolation"),
+                InitialDocument(DocumentType.OTHER, "planned/isolation", "rustfs-local-v1"),
             )
             async with factory() as other_session:
                 visible_before_commit = await other_session.scalar(
@@ -207,7 +207,7 @@ def test_verified_metadata_is_immutable_and_deletion_is_restricted() -> None:
         use_case = CreateInitialIntake(lambda: PostgresTransaction(factory))
         result = await use_case.execute(
             ClaimDraft(uuid4(), "synthetic-immutable"),
-            InitialDocument(DocumentType.MEDICAL_EVIDENCE, "planned/evidence"),
+            InitialDocument(DocumentType.MEDICAL_EVIDENCE, "planned/evidence", "rustfs-local-v1"),
         )
         async with factory.begin() as session:
             await session.execute(
@@ -219,6 +219,7 @@ def test_verified_metadata_is_immutable_and_deletion_is_restricted() -> None:
         async with PostgresTransaction(factory) as repository:
             await repository.mark_verified(
                 version_id=result.document_version_id,
+                storage_location_id="rustfs-local-v1",
                 storage_object_version="synthetic-v1",
                 checksum_sha256="a" * 64,
                 size_bytes=123,
@@ -241,7 +242,7 @@ def test_concurrent_sessions_allocate_unique_references_and_versions() -> None:
             *[
                 use_case.execute(
                     ClaimDraft(uuid4(), f"synthetic-{number}"),
-                    InitialDocument(DocumentType.OTHER, f"planned/{number}"),
+                    InitialDocument(DocumentType.OTHER, f"planned/{number}", "rustfs-local-v1"),
                 )
                 for number in range(8)
             ]
@@ -251,7 +252,9 @@ def test_concurrent_sessions_allocate_unique_references_and_versions() -> None:
 
         async def allocate(number: int) -> UUID:
             async with PostgresTransaction(factory) as repository:
-                return await repository.allocate_version(document_id, f"planned/new-{number}")
+                return await repository.allocate_version(
+                    document_id, f"planned/new-{number}", "rustfs-local-v1"
+                )
 
         version_ids = await asyncio.gather(*[allocate(number) for number in range(8)])
         assert len(set(version_ids)) == 8
@@ -283,7 +286,7 @@ def test_real_database_readiness_and_schema_revision() -> None:
         assert await database.is_ready() is False
         async with engine.begin() as connection:
             await connection.execute(
-                text("UPDATE alembic_version SET version_num='0001_database_foundation'")
+                text("UPDATE alembic_version SET version_num='0002_storage_location_binding'")
             )
         assert await database.is_ready() is True
         await engine.dispose()
@@ -329,6 +332,7 @@ def test_schema_catalog_contains_reviewed_constraints_and_indexes() -> None:
             "uq_document_versions_number",
             "fk_documents_current_version_same_parent",
             "ck_document_versions_verified_metadata",
+            "ck_document_versions_storage_location",
         } <= constraint_names
         assert {
             "ix_claims_tenant_customer",

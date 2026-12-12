@@ -29,6 +29,7 @@ class VerifiedVersionRepository(Protocol):
         self,
         *,
         version_id: UUID,
+        storage_location_id: str,
         storage_object_version: str,
         checksum_sha256: str,
         size_bytes: int,

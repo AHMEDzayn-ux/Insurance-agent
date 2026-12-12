@@ -12,10 +12,12 @@ dependencies = [
     "sqlalchemy[asyncio]==2.0.45",
     "uvicorn==0.56.0",
     "uuid6==2025.0.1",
+    "boto3==1.44.23",
 ]
 
 [dependency-groups]
 dev = [
+    "boto3-stubs[s3]==1.44.23",
     "httpx2==2.18.1",
     "mypy==2.4.1",
     "psycopg[binary]==3.3.2",

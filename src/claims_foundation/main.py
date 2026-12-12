@@ -11,6 +11,7 @@ from claims_foundation.application.readiness import ReadinessState
 from claims_foundation.infrastructure.config import Settings, get_settings
 from claims_foundation.infrastructure.logging import configure_logging
 from claims_foundation.infrastructure.persistence.database import Database
+from claims_foundation.infrastructure.storage.factory import build_storage_registry
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
@@ -20,7 +21,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     configure_logging(resolved_settings.log_level)
     readiness = ReadinessState()
     database = Database(resolved_settings)
+    storage = build_storage_registry(resolved_settings)
     readiness.set_database_probe(database.is_ready)
+    readiness.set_storage_probe(storage.is_ready)
 
     @asynccontextmanager
     async def lifespan(_: FastAPI) -> AsyncIterator[None]:
@@ -40,6 +43,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     )
     app.state.readiness = readiness
     app.state.database = database
+    app.state.storage = storage
     app.add_middleware(CorrelationMiddleware)
     app.include_router(health_router)
     return app

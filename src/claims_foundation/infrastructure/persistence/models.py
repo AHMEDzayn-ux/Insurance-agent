@@ -88,6 +88,10 @@ class DocumentVersionModel(Base):
         CheckConstraint("version_number > 0", name="ck_document_versions_number_positive"),
         CheckConstraint("size_bytes IS NULL OR size_bytes > 0", name="ck_document_versions_size"),
         CheckConstraint(
+            "storage_location_id ~ '^[a-z][a-z0-9-]{2,62}$'",
+            name="ck_document_versions_storage_location",
+        ),
+        CheckConstraint(
             "upload_status IN ('pending_upload', 'uploaded_unverified', 'verified', 'failed')",
             name="ck_document_versions_status",
         ),
@@ -110,6 +114,7 @@ class DocumentVersionModel(Base):
     version_number: Mapped[int] = mapped_column(nullable=False)
     upload_status: Mapped[str] = mapped_column(String(32), nullable=False)
     planned_storage_key: Mapped[str] = mapped_column(Text, nullable=False)
+    storage_location_id: Mapped[str] = mapped_column(String(63), nullable=False)
     storage_object_version: Mapped[str | None] = mapped_column(Text, nullable=True)
     checksum_sha256: Mapped[str | None] = mapped_column(String(64), nullable=True)
     size_bytes: Mapped[int | None] = mapped_column(BigInteger, nullable=True)

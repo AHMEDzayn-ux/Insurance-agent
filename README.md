@@ -251,3 +251,15 @@ automated decision was added.
 See [`docs/engineering-notes/002-database-foundation.md`](docs/engineering-notes/002-database-foundation.md)
 for transaction flow, constraints, migration commands, failure recovery, test evidence, remaining
 limitations, and the learner exercise.
+
+## Handoff 003: object storage integration
+
+The runtime now has an application-owned storage port, stable historical location bindings and one
+S3-compatible RustFS adapter. The local storage profile creates a private, versioned quarantine
+bucket and a least-privilege application identity. Upload authorizations bind one PUT/key/checksum;
+completion independently verifies size and streamed SHA-256 and retains the exact provider version.
+Readiness now requires both the database and configured default storage location. Liveness remains
+independent. No upload HTTP endpoint or document processing was added.
+
+See [`docs/engineering-notes/003-object-storage-integration.md`](docs/engineering-notes/003-object-storage-integration.md)
+for setup, execution flow, provider/license evidence, failure debugging, tests and limitations.

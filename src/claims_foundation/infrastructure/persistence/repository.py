@@ -55,6 +55,7 @@ class PostgresIntakeRepository:
             version_number=1,
             upload_status=UploadStatus.PENDING_UPLOAD.value,
             planned_storage_key=document.planned_storage_key,
+            storage_location_id=document.storage_location_id,
         )
         self._session.add_all([claim_row, document_row, version_row])
         await self._session.flush()
@@ -68,7 +69,9 @@ class PostgresIntakeRepository:
             version_number=1,
         )
 
-    async def allocate_version(self, document_id: UUID, planned_storage_key: str) -> UUID:
+    async def allocate_version(
+        self, document_id: UUID, planned_storage_key: str, storage_location_id: str
+    ) -> UUID:
         """Atomically reserve the next number; row update serializes competing allocators."""
 
         result = await self._session.execute(
@@ -86,6 +89,7 @@ class PostgresIntakeRepository:
                 version_number=version_number,
                 upload_status=UploadStatus.PENDING_UPLOAD.value,
                 planned_storage_key=planned_storage_key,
+                storage_location_id=storage_location_id,
             )
         )
         await self._session.flush()
@@ -95,6 +99,7 @@ class PostgresIntakeRepository:
         self,
         *,
         version_id: UUID,
+        storage_location_id: str,
         storage_object_version: str,
         checksum_sha256: str,
         size_bytes: int,
@@ -108,6 +113,8 @@ class PostgresIntakeRepository:
             raise LookupError("document version not found")
         if row.upload_status != UploadStatus.UPLOADED_UNVERIFIED.value:
             raise ValueError("only uploaded_unverified content can be verified")
+        if row.storage_location_id != storage_location_id:
+            raise ValueError("stored object location does not match reserved location")
         row.upload_status = UploadStatus.VERIFIED.value
         row.storage_object_version = storage_object_version
         row.checksum_sha256 = checksum_sha256

@@ -27,9 +27,27 @@ jobs:
           --health-interval 2s
           --health-timeout 3s
           --health-retries 20
+      rustfs:
+        image: rustfs/rustfs:1.0.7@sha256:69bd3c4d8d79b74723bfd68c9fbd9085155d4d4b44a5a136d87502f3075cc68c
+        env:
+          RUSTFS_ACCESS_KEY: ci-root-access
+          RUSTFS_SECRET_KEY: ci-root-secret-change-me-32-characters
+          RUSTFS_ADDRESS: ":9000"
+          RUSTFS_CONSOLE_ENABLE: "false"
+          RUSTFS_VOLUMES: /data
+        ports:
+          - 9000:9000
+        options: >-
+          --health-cmd "curl -fsS http://127.0.0.1:9000/health"
+          --health-interval 2s
+          --health-timeout 3s
+          --health-retries 30
     env:
       CLAIMS_MIGRATION_DATABASE_URL: postgresql+psycopg://postgres:postgres@127.0.0.1:5432/claims_test
       CLAIMS_TEST_DATABASE_URL: postgresql+asyncpg://postgres:postgres@127.0.0.1:5432/claims_test
+      CLAIMS_TEST_STORAGE_ENDPOINT: http://127.0.0.1:9000
+      CLAIMS_TEST_STORAGE_ACCESS_KEY: ci-claims-app
+      CLAIMS_TEST_STORAGE_SECRET_KEY: ci-claims-app-secret-change-me-32-chars
     steps:
       - name: Check out repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -47,6 +65,21 @@ jobs:
 
       - name: Install locked dependencies
         run: uv sync --locked
+
+      - name: Bootstrap private versioned RustFS bucket
+        env:
+          CLAIMS_STORAGE_BOOTSTRAP_ENDPOINT: http://127.0.0.1:9000
+          RUSTFS_ROOT_ACCESS_KEY: ci-root-access
+          RUSTFS_ROOT_SECRET_KEY: ci-root-secret-change-me-32-characters
+        run: uv run python -m claims_foundation.infrastructure.storage.bootstrap
+
+      - name: Bootstrap least-privilege RustFS identity
+        env:
+          RC_HOST_local: http://ci-root-access:ci-root-secret-change-me-32-characters@127.0.0.1:9000
+        run: |
+          docker run --rm --network host -e RC_HOST_local -v "$PWD/docker/rustfs:/bootstrap:ro" rustfs/rc:v0.1.38@sha256:3c080aff53f0d3b06554fd08711d05c80be40bd7e56001874d7df5e18d5ec88a admin policy create local claims-app /bootstrap/claims-app-policy.json
+          docker run --rm --network host -e RC_HOST_local rustfs/rc:v0.1.38@sha256:3c080aff53f0d3b06554fd08711d05c80be40bd7e56001874d7df5e18d5ec88a admin user add local ci-claims-app ci-claims-app-secret-change-me-32-chars
+          docker run --rm --network host -e RC_HOST_local rustfs/rc:v0.1.38@sha256:3c080aff53f0d3b06554fd08711d05c80be40bd7e56001874d7df5e18d5ec88a admin policy attach local claims-app --user ci-claims-app
 
       - name: Lint
         run: uv run ruff check .

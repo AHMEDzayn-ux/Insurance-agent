@@ -15,7 +15,7 @@ from sqlalchemy.ext.asyncio import (
 
 from claims_foundation.infrastructure.config import Settings
 
-EXPECTED_ALEMBIC_REVISION = "0001_database_foundation"
+EXPECTED_ALEMBIC_REVISION = "0002_storage_location_binding"
 
 
 class Database:

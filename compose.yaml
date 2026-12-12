@@ -37,6 +37,9 @@ services:
       CLAIMS_ENVIRONMENT: local
       CLAIMS_LOG_LEVEL: INFO
       CLAIMS_DATABASE_URL: postgresql+asyncpg://claims_runtime:local-runtime-only@db:5432/claims
+      CLAIMS_STORAGE_DEFAULT_LOCATION_ID: rustfs-local-v1
+      CLAIMS_STORAGE_LOCATIONS: >-
+        [{"location_id":"rustfs-local-v1","provider":"s3","bucket":"claims-quarantine","internal_endpoint_url":"http://rustfs:9000","signing_endpoint_url":"http://127.0.0.1:9000","region":"us-east-1","access_key":"${CLAIMS_STORAGE_ACCESS_KEY:?set in .env}","secret_key":"${CLAIMS_STORAGE_SECRET_KEY:?set in .env}"}]
     init: true
     read_only: true
     tmpfs:
@@ -62,5 +65,61 @@ services:
       start_period: 5s
     restart: "no"
 
+  rustfs:
+    image: rustfs/rustfs:1.0.7@sha256:69bd3c4d8d79b74723bfd68c9fbd9085155d4d4b44a5a136d87502f3075cc68c
+    profiles: [storage]
+    environment:
+      RUSTFS_ACCESS_KEY: ${RUSTFS_ROOT_ACCESS_KEY:?set in .env}
+      RUSTFS_SECRET_KEY: ${RUSTFS_ROOT_SECRET_KEY:?set in .env}
+      RUSTFS_ADDRESS: ":9000"
+      RUSTFS_CONSOLE_ENABLE: "false"
+      RUSTFS_VOLUMES: /data
+    volumes:
+      - claims_rustfs_data:/data
+    ports:
+      - "127.0.0.1:9000:9000"
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:9000/health"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+    security_opt:
+      - no-new-privileges:true
+    restart: "no"
+
+  storage-bootstrap:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    profiles: [storage]
+    command: ["python", "-m", "claims_foundation.infrastructure.storage.bootstrap"]
+    environment:
+      CLAIMS_STORAGE_BOOTSTRAP_ENDPOINT: http://rustfs:9000
+      CLAIMS_STORAGE_BUCKET: claims-quarantine
+      CLAIMS_STORAGE_CORS_ORIGIN: http://127.0.0.1:5173
+      RUSTFS_ROOT_ACCESS_KEY: ${RUSTFS_ROOT_ACCESS_KEY:?set in .env}
+      RUSTFS_ROOT_SECRET_KEY: ${RUSTFS_ROOT_SECRET_KEY:?set in .env}
+    depends_on:
+      rustfs:
+        condition: service_healthy
+    restart: "no"
+
+  storage-iam-bootstrap:
+    image: rustfs/rc:v0.1.38@sha256:3c080aff53f0d3b06554fd08711d05c80be40bd7e56001874d7df5e18d5ec88a
+    profiles: [storage]
+    entrypoint: ["/bin/sh", "/bootstrap/bootstrap-iam.sh"]
+    environment:
+      RUSTFS_ROOT_ACCESS_KEY: ${RUSTFS_ROOT_ACCESS_KEY:?set in .env}
+      RUSTFS_ROOT_SECRET_KEY: ${RUSTFS_ROOT_SECRET_KEY:?set in .env}
+      CLAIMS_STORAGE_ACCESS_KEY: ${CLAIMS_STORAGE_ACCESS_KEY:?set in .env}
+      CLAIMS_STORAGE_SECRET_KEY: ${CLAIMS_STORAGE_SECRET_KEY:?set in .env}
+    volumes:
+      - ./docker/rustfs:/bootstrap:ro
+    depends_on:
+      storage-bootstrap:
+        condition: service_completed_successfully
+    restart: "no"
+
 volumes:
   claims_postgres_data:
+  claims_rustfs_data:

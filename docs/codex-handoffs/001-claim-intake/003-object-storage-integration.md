@@ -1,7 +1,7 @@
 # 003 — Object storage integration
 
 - Phase: 001 Claim Intake, first vertical slice
-- Status: Approved; implementation pending
+- Status: Implemented locally; hosted real-provider verification pending
 - Owner approval: 2026-12-12, agreed local/free storage and infrastructure agnosticism.
 - Dependencies: handoffs 001/002 implemented; ADR 001, 002, 003; AGENTS.md and context. Docker runtime and learner checks outstanding.
 - Competencies: C01.03, C01.04, C01.06, C02.06, C08.04, C10.04, C10.05, C10.06, C13.03, C13.05, C14.02, C15.08. Record evidence only.
@@ -35,3 +35,34 @@ Briefly explain direct upload and provider abstraction, demonstrate one successf
 
 ## Implementation report (fill after execution)
 Record source links and reason for chosen local provider, licenses/versions, actual capabilities, files changed, schema changes, commands and test results, CI links, local blockers, risks and commit/push status. Update INDEX, PROGRESS, competency implementation evidence (no learner advancement absent demonstration). Stop after 003.
+
+### Implementation report — 2026-12-12
+
+- Selected RustFS 1.0.7 (Apache-2.0) after checking its current signed release, official image,
+  license, IAM documentation and tested S3 compatibility matrix. Its server image is pinned to
+  index digest `69bd3c...cc68c`; RustFS CLI 0.1.38 (MIT/Apache-2.0) is pinned to `3c080a...c88a`.
+  MinIO was rejected because its current community edition is source-only and historical binaries
+  are unmaintained. SeaweedFS remains a viable but broader Apache-2.0 alternative.
+- Added provider-neutral typed contracts/registry, unique quarantine key generation, normalized
+  errors, one boto3 S3 adapter, separate internal/signing endpoints, bounded timeouts/range reads,
+  exact version access, independent streamed SHA-256 and storage-aware readiness. No SDK type crosses
+  the adapter boundary and no database transaction wraps object I/O.
+- Added migration `0002_storage_location_binding`. New rows persist stable configuration identity;
+  existing rows become `legacy-unbound` and fail closed rather than being silently assigned to the
+  new default. Verified location/content fields are immutable. No credential or endpoint is stored.
+- Added digest-pinned local RustFS/CLI Compose services, persistent volume, private versioned bucket,
+  public-access block, narrow PUT CORS, root-only bootstrap and bucket/prefix-scoped app policy. Added
+  real-provider CI service/tests and retained the existing PostgreSQL gate.
+- Dependencies: boto3 1.44.23 for standard SigV4/S3 behavior; matching type stubs only for strict
+  development checks. Exact transitives are locked. Architecture DSLs are unchanged as required.
+- Local actual results: `uv sync --locked` passed; Ruff lint and format passed; strict mypy passed 33
+  source files; 19 focused unit/config/HTTP tests passed in 0.21s; offline Alembic upgrade SQL,
+  storage-profile `docker compose config --quiet`, and `git diff --check` passed.
+- Local blocker: Docker CLI 29.10.1 and Compose 5.8.1 exist, but no Docker engine/Desktop is installed.
+  Build/start, real provider behavior, API non-root identity, host probes, controlled stop/recovery and
+  shutdown were not run locally. The persistent database and unrelated Windows PostgreSQL service
+  were not changed.
+- Hosted real-provider/PostgreSQL result, CI URL and final commit/push status: pending first pushed run.
+- Remaining limitations and learner exercise are in
+  `docs/engineering-notes/003-object-storage-integration.md`. This is not production readiness and
+  learner status remains N. Stop after 003; handoff 004 was not started.

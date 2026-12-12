@@ -34,6 +34,7 @@ class ClaimDraft:
 class InitialDocument:
     document_type: DocumentType
     planned_storage_key: str
+    storage_location_id: str
 
 
 @dataclass(frozen=True, slots=True)
