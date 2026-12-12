@@ -240,8 +240,22 @@ def test_expiry_host_binding_size_semantics_and_integrity_failures() -> None:
                 expected_checksum=wrong_digest,
                 expected_size=len(content),
             )
+        bounded_authorization = await store.issue_upload_authorization(
+            key=unique_key("bounded.bin"),
+            checksum_sha256=digest(content),
+            size_bytes=len(content),
+            expires_in_seconds=60,
+        )
+        assert (
+            put(
+                bounded_authorization.url,
+                dict(bounded_authorization.required_headers),
+                content,
+            )
+            == 200
+        )
         accepted = await store.inspect_uploaded(
-            authorization.pending_object,
+            bounded_authorization.pending_object,
             expected_checksum=digest(content),
             expected_size=len(content),
         )
